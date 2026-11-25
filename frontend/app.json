@@ -10,10 +10,10 @@
       "expo-font"
     ],
     "orientation": "portrait",
-    "icon": "./assets/android-icon-foreground.png",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/android-icon-foreground.png",
+      "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
@@ -28,8 +28,8 @@
       "package": "com.entur.descubrinecochea"
     },
     "androidStatusBar": {
-      "backgroundColor": "#000000",
-      "barStyle": "light-content"
+      "backgroundColor": "#F7F6FC",
+      "barStyle": "dark-content"
     },
     "web": {
       "favicon": "./assets/android-icon-foreground.png"
@@ -37,8 +37,9 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "ec932dbc-2693-4dd6-8846-b69d258ea344"
+        "projectId": "19e09e73-e0e5-43dc-8a57-1892c80f17a2"
       }
-    }
+    },
+    "owner": "agustinc92"
   }
 }
