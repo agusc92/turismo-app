@@ -10,7 +10,7 @@
  * @requires expo-router
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, ScrollView } from 'react-native';
 import WebView from 'react-native-webview';
 import * as Location from 'expo-location';
@@ -30,9 +30,6 @@ const CATEGORIAS = [
     { key: 'complejo', label: 'Complejos', color: Colors.textColor, emoji: '🏕️', ruta: 'complejos' },
 ];
 
-// Radio de búsqueda en km (muestra todos los lugares dentro de este radio)
-const RADIO_KM = 10;
-
 /**
  * Calcula la distancia entre dos coordenadas geográficas utilizando la fórmula de Haversine.
  * 
@@ -42,18 +39,6 @@ const RADIO_KM = 10;
  * @param {number} lon2 - Longitud del punto destino.
  * @returns {number} La distancia calculada en kilómetros.
  */
-function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-    const dLat = ((lat2 - lat1) * Math.PI) / 180;
-    const dLon = ((lon2 - lon1) * Math.PI) / 180;
-    const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos((lat1 * Math.PI) / 180) *
-        Math.cos((lat2 * Math.PI) / 180) *
-        Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
 /**
  * Componente principal del Mapa.
  * 
@@ -67,8 +52,9 @@ export default function Mapa() {
     const [loadingPlaces, setLoadingPlaces] = useState(true);
     const [lugares, setLugares] = useState([]);
     const [filtros, setFiltros] = useState(
-        Object.fromEntries(CATEGORIAS.map(c => [c.key, true]))
+        Object.fromEntries(CATEGORIAS.map(c => [c.key, c.key === 'actividad']))
     );
+    const mapViewRef = useRef(null);
 
     const fallbackLocation = { latitude: -38.552185, longitude: -58.736214 };
 
@@ -140,14 +126,9 @@ export default function Mapa() {
         );
     }
 
-    // ─── 3. Filtrar por radio y por categoría activa ───────────────────────────
+    // ─── 3. Filtrar por categoría activa ───────────────────────────────────────
     const lugaresFiltrados = lugares.filter(l => {
-        if (!filtros[l._categoria]) return false;
-        const dist = calcularDistanciaKm(
-            location.latitude, location.longitude,
-            parseFloat(l.latitud), parseFloat(l.longitud)
-        );
-        return dist <= RADIO_KM;
+        return filtros[l._categoria];
     });
 
     /**
@@ -181,12 +162,36 @@ export default function Mapa() {
                     '<span style="font-size:11px;background:${color};color:white;padding:2px 6px;border-radius:10px;display:inline-block;margin-top:4px;">${emoji} ${l._label}</span>' +
                 '</div>';
 
-                L.marker([${lat}, ${lng}], {icon: icon})
-                    .addTo(map)
+                var marker = L.marker([${lat}, ${lng}], {icon: icon})
                     .bindPopup(popupContent);
+                clusterGroups['${categoriaRuta}'].addLayer(marker);
             })();
         `;
     }).join('\n');
+
+    const clusterGroupsJS = CATEGORIAS.map(cat => `
+            clusterGroups['${cat.key}'] = L.markerClusterGroup({
+                // El radio crece al alejar el mapa y se reduce gradualmente al acercarlo.
+                maxClusterRadius: function(zoom) {
+                    return Math.max(24, Math.min(120, 190 - (zoom * 10)));
+                },
+                disableClusteringAtZoom: 18,
+                showCoverageOnHover: false,
+                iconCreateFunction: function(cluster) {
+                    return L.divIcon({
+                        className: '',
+                        html: '<div style="background:${cat.color};width:42px;height:42px;border-radius:50%;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;position:relative;"><span style="font-size:16px;">${cat.emoji}</span><b style="position:absolute;right:-7px;top:-7px;background:#2C1B4D;color:white;border-radius:12px;min-width:20px;height:20px;padding:0 3px;display:flex;align-items:center;justify-content:center;font:700 11px sans-serif;">' + cluster.getChildCount() + '</b></div>',
+                        iconSize: [42, 42]
+                    });
+                }
+            });
+        `).join('\n');
+
+    const mapView = mapViewRef.current || {
+        latitude: location.latitude,
+        longitude: location.longitude,
+        zoom: 14,
+    };
 
     const mapHtml  = `
     <!DOCTYPE html>
@@ -196,11 +201,12 @@ export default function Mapa() {
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
         <style>
             body { margin: 0; padding: 0; background: #FAFAFD; }
             #map { height: 100vh; width: 100vw; }
             .pulse-ring {
-                border: 4px solid #2C1B4D;
+                border: 4px solid #D32F2F;
                 border-radius: 50%;
                 animation: pulse 1.8s ease-out infinite;
                 position: absolute;
@@ -214,7 +220,7 @@ export default function Mapa() {
             }
             .my-dot { position: relative; width: 20px; height: 20px; }
             .my-dot-inner {
-                background: #2C1B4D;
+                background: #D32F2F;
                 width: 20px; height: 20px;
                 border-radius: 50%;
                 border: 3px solid white;
@@ -238,12 +244,28 @@ export default function Mapa() {
             }
 
             // Inicialización del mapa...
-            var map = L.map('map', { zoomControl: true }).setView([${location.latitude}, ${location.longitude}], 14);
+            var map = L.map('map', { zoomControl: true }).setView([${mapView.latitude}, ${mapView.longitude}], ${mapView.zoom});
+
+            map.on('moveend', function() {
+                var center = map.getCenter();
+                if (window.ReactNativeWebView) {
+                    window.ReactNativeWebView.postMessage(JSON.stringify({
+                        type: 'MAP_VIEW_CHANGED',
+                        latitude: center.lat,
+                        longitude: center.lng,
+                        zoom: map.getZoom()
+                    }));
+                }
+            });
 
            
  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
     attribution: 'Tiles &copy; Esri'
 }).addTo(map);
+
+            // Cada categorÃ­a tiene su propio grupo para no mezclar tipos de recursos.
+            var clusterGroups = {};
+            ${clusterGroupsJS}
 
             // Pin del usuario con animación de pulso
             var userIcon = L.divIcon({
@@ -254,22 +276,13 @@ export default function Mapa() {
                 popupAnchor: [0, -14]
             });
             L.marker([${location.latitude}, ${location.longitude}], { icon: userIcon, zIndexOffset: 1000 })
-                .addTo(map)
-                .bindPopup('<b>📍 usted está aquí</b>')
-                .openPopup();
-
-            // Círculo de radio de búsqueda
-            L.circle([${location.latitude}, ${location.longitude}], {
-                radius: ${RADIO_KM * 1000},
-                color: '#2C1B4D',
-                fillColor: '#2C1B4D',
-                fillOpacity: 0.04,
-                weight: 1.5,
-                dashArray: '6 4'
-            }).addTo(map);
+                .addTo(map);
 
             // Pins de lugares cercanos
             ${markersJS}
+            Object.keys(clusterGroups).forEach(function(key) {
+                clusterGroups[key].addTo(map);
+            });
         </script>
     </body>
     </html>
@@ -298,6 +311,13 @@ export default function Mapa() {
                         if (data.type === 'NAVIGATE_TO_DETAIL') {
                             router.push(`/${data.categoria}/${data.id}`);
                         }
+                        if (data.type === 'MAP_VIEW_CHANGED') {
+                            mapViewRef.current = {
+                                latitude: data.latitude,
+                                longitude: data.longitude,
+                                zoom: data.zoom,
+                            };
+                        }
                     } catch (error) {
                         console.warn("Error leyendo mensaje del WebView:", error);
                     }
@@ -307,7 +327,7 @@ export default function Mapa() {
             {/* Badge de resultados */}
             <View style={styles.badgeBox}>
                 <Text style={styles.badgeText}>
-                    📍 {totalCercanos} lugar{totalCercanos !== 1 ? 'es' : ''} a {RADIO_KM} km
+                    📍 {totalCercanos} lugar{totalCercanos !== 1 ? 'es' : ''}
                 </Text>
             </View>
 
