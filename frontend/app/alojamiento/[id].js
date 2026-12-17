@@ -53,10 +53,12 @@ export default function AlojamientoDetail() {
                     <Text style={styles.title}>{item.nombre}</Text>
                     {tipos ? <Text style={styles.subtitle}>{tipos}</Text> : null}
 
-                    <SeccionDetalles titulo="Periodo de Apertura" subtitulo={item.periodoApertura} />
+                    {item.periodoApertura ? (
+                        <SeccionDetalles titulo="Periodo de Apertura" subtitulo={item.periodoApertura} />
+                    ) : null}
 
                     {item.mascotas ? (
-                        <SeccionDetalles titulo="Mascotas" subtitulo={item.mascotas} />
+                        <SeccionDetalles titulo="Mascotas" subtitulo={"Se aceptan mascotas"} />
                     ) : null}
 
                     {item.mapaLink && <UbicacionDetalles direccion={item.mapaLink} />}
