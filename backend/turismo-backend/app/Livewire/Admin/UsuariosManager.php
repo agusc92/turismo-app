@@ -20,7 +20,6 @@ class UsuariosManager extends Component
     public string $name     = '';
     public string $email    = '';
     public string $password = '';
-    public string $rol      = 'turista';
 
     public ?int $confirmId   = null;
     public string $confirmName = '';
@@ -34,7 +33,6 @@ class UsuariosManager extends Component
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|max:255|unique:users,email' . ($this->isEditing ? ',' . $this->editingId : ''),
             'password' => $passwordRule,
-            'rol'      => 'required|in:admin,turista',
         ];
     }
 
@@ -43,7 +41,6 @@ class UsuariosManager extends Component
     public function openCreate(): void
     {
         $this->reset(['name','email','password','editingId']);
-        $this->rol = 'turista';
         $this->isEditing = false; $this->showModal = true; $this->resetValidation();
     }
 
@@ -54,13 +51,13 @@ class UsuariosManager extends Component
         $this->name      = $u->name;
         $this->email     = $u->email;
         $this->password  = '';
-        $this->rol       = $u->rol ?? 'turista';
         $this->isEditing = true; $this->showModal = true; $this->resetValidation();
     }
 
     public function save(): void
     {
         $data = $this->validate();
+
         if ($data['password']) {
             $data['password'] = Hash::make($data['password']);
         } else {
@@ -71,6 +68,7 @@ class UsuariosManager extends Component
             User::findOrFail($this->editingId)->update($data);
             $this->toast('Usuario actualizado.');
         } else {
+            $data['rol'] = 'admin';
             User::create($data);
             $this->toast('Usuario creado.');
         }
@@ -96,8 +94,11 @@ class UsuariosManager extends Component
 
     public function render()
     {
-        $usuarios = User::where('name', 'like', '%' . $this->search . '%')
-            ->orWhere('email', 'like', '%' . $this->search . '%')
+        $usuarios = User::where('rol', 'admin')
+            ->where(function ($query) {
+                $query->where('name', 'like', '%' . $this->search . '%')
+                    ->orWhere('email', 'like', '%' . $this->search . '%');
+            })
             ->orderBy('name')
             ->paginate(15);
 

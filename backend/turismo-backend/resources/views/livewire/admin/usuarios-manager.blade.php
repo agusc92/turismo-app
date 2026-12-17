@@ -108,14 +108,6 @@
                     <input type="password" wire:model="password" placeholder="••••••••">
                     @error('password') <span class="error-msg">{{ $message }}</span> @enderror
                 </div>
-                <div class="form-group">
-                    <label>Rol *</label>
-                    <select wire:model="rol">
-                        <option value="turista">Turista</option>
-                        <option value="admin">Administrador</option>
-                    </select>
-                    @error('rol') <span class="error-msg">{{ $message }}</span> @enderror
-                </div>
             </div>
         </div>
         <div class="modal-footer">
