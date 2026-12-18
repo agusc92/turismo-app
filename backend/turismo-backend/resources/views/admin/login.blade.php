@@ -42,13 +42,13 @@
         }
         .brand-icon {
             width: 60px; height: 60px;
-            background: linear-gradient(135deg, var(--primary-dark), #818cf8);
             border-radius: 18px;
             display: inline-flex; align-items: center; justify-content: center;
             font-size: 28px;
             box-shadow: 0 0 40px rgba(56,189,248,0.25);
             margin-bottom: 16px;
         }
+        .brand-icon img { width: 40px; height: 40px; object-fit: contain; background: #fff; border-radius: 4px; }
         .login-brand h1 { font-size: 24px; font-weight: 700; }
         .login-brand p { font-size: 14px; color: var(--text-muted); margin-top: 6px; }
 
@@ -143,8 +143,8 @@
 <body>
     <div class="login-container">
         <div class="login-brand">
-            <div class="brand-icon">🌊</div>
-            <h1>TurismoApp Admin</h1>
+            <div class="brand-icon"><img src="{{ asset('favicon.ico') }}" alt=""></div>
+            <h1>Descubrí Necochea</h1>
             <p>Ingresá con tu cuenta de administrador</p>
         </div>
 

@@ -26,7 +26,7 @@ class ActividadFactory extends Factory
             'nombre' => $this->faker->sentence(3),
             'direccion' => $this->faker->address,
             'descripcion' => $this->faker->paragraph(2),
-            'redes_sociales' => $this->faker->url,
+            'redesSociales' => $this->faker->url,
             'web' => $this->faker->url,
             'mail' => $this->faker->unique()->safeEmail,
             'telefono' => $this->faker->phoneNumber,

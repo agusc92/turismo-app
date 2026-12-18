@@ -73,12 +73,14 @@
         }
         .brand-icon {
             width: 36px; height: 36px;
-            background: linear-gradient(135deg, var(--primary), var(--accent));
             border-radius: 10px;
             display: flex; align-items: center; justify-content: center;
             font-size: 18px;
             box-shadow: 0 0 20px var(--primary-glow);
         }
+
+        .brand-icon img { width: 24px; height: 24px; object-fit: contain; background: #fff; border-radius: 4px; }
+
         .brand-text { font-size: 16px; font-weight: 700; color: var(--text-primary); }
         .brand-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
 
@@ -518,9 +520,9 @@
     <aside class="sidebar">
         <div class="sidebar-brand">
             <a class="brand-logo" href="{{ route('admin.dashboard') }}">
-                <div class="brand-icon">🌊</div>
+                <div class="brand-icon"><img src="{{ asset('favicon.ico') }}" alt=""></div>
                 <div>
-                    <div class="brand-text">TurismoApp</div>
+                    <div class="brand-text">Descubrí Necochea</div>
                     <div class="brand-sub">Panel de Admin</div>
                 </div>
             </a>

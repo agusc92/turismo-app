@@ -67,6 +67,13 @@ export default function ActividadDetalle() {
                         {actividad.descripcion}
                     </Text>
 
+                    {actividad.dias_y_horarios ? (
+                        <>
+                            <Text style={styles.sectionTitle}>Dias y horarios:</Text>
+                            <Text style={styles.paragraphText}>{actividad.dias_y_horarios}</Text>
+                        </>
+                    ) : null}
+
                     <ContactoDetalles item={actividad} />
 
                     <UbicacionDetalles data={actividad} />
@@ -123,5 +130,11 @@ const styles = StyleSheet.create({
         color: '#666',
         lineHeight: 24,
         marginBottom: 30,
+    },
+    sectionTitle: {
+        fontSize: 20,
+        fontFamily: 'Gotham-Bold',
+        color: '#31204D',
+        marginBottom: 10,
     },
 });
