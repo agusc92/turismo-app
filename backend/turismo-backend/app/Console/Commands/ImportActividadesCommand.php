@@ -85,7 +85,7 @@ class ImportActividadesCommand extends Command
                     'nombre' => $nombre,
                     'direccion' => $direccion,
                     'descripcion' => $descripcion,
-                    'redes_sociales' => $redesSociales,
+                    'redesSociales' => $redesSociales,
                     'web' => $web,
                     'mail' => $mail,
                     'telefono' => $telefono,

@@ -20,7 +20,7 @@ class ActividadesManager extends Component
     public string $nombre        = '';
     public string $direccion     = '';
     public string $descripcion   = '';
-    public string $redes_sociales = '';
+    public string $redesSociales = '';
     public string $facebook      = '';
     public string $instagram     = '';
     public string $web           = '';
@@ -45,7 +45,7 @@ class ActividadesManager extends Component
             'direccion'       => 'required|string|max:255',
             'tipo_id'         => 'required|exists:tipo_actividades,id',
             'descripcion'     => 'nullable|string',
-            'redes_sociales'  => 'nullable|url|max:500',
+            'redesSociales'  => 'nullable|url|max:500',
             'facebook'       => 'nullable|url|max:500',
             'instagram'      => 'nullable|url|max:500',
             'web'             => 'nullable|url|max:500',
@@ -63,7 +63,7 @@ class ActividadesManager extends Component
 
     public function openCreate(): void
     {
-        $this->reset(['nombre','direccion','descripcion','redes_sociales','facebook','instagram','web','mail','telefono','imagen','latitud','longitud','dias_y_horarios','tipo_id','editingId','habilitado']);
+        $this->reset(['nombre','direccion','descripcion','redesSociales','facebook','instagram','web','mail','telefono','imagen','latitud','longitud','dias_y_horarios','tipo_id','editingId','habilitado']);
         $this->isEditing = false;
         $this->showModal = true;
         $this->resetValidation();
@@ -76,7 +76,7 @@ class ActividadesManager extends Component
         $this->nombre          = $a->nombre;
         $this->direccion       = $a->direccion;
         $this->descripcion     = $a->descripcion ?? '';
-        $social = $a->redes_sociales ?? '';
+        $social = $a->redesSociales ?? '';
         $this->facebook = '';
         $this->instagram = '';
         if ($social) {
@@ -120,9 +120,9 @@ class ActividadesManager extends Component
         if (!empty($data['facebook'])) {
             $socialParts[] = 'fb: ' . $data['facebook'];
         }
-        $data['redes_sociales'] = $socialParts ? implode(' | ', $socialParts) : null;
+        $data['redesSociales'] = $socialParts ? implode(' | ', $socialParts) : null;
         unset($data['facebook'], $data['instagram']);
-        foreach (['descripcion','redes_sociales','web','mail','telefono','imagen','dias_y_horarios','habilitado'] as $f)
+        foreach (['descripcion','redesSociales','web','mail','telefono','imagen','dias_y_horarios','habilitado'] as $f)
             $data[$f] = $data[$f] ?: null;
 
         if ($this->isEditing) {

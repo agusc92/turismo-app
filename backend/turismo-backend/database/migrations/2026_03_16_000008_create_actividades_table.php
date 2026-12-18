@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('nombre');
             $table->string('direccion');
             $table->text('descripcion')->nullable();
-            $table->text('redes_sociales')->nullable();
+            $table->text('redesSociales')->nullable();
             $table->text('web')->nullable();
             $table->text('mail')->nullable();
             $table->text('telefono')->nullable();
